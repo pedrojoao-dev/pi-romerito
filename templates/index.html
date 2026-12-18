@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-0">Rotas de Transporte — IFRN Campus Caicó</h1>
+    <small id="geo-status" class="text-muted">Consulte rotas municipais, intermunicipais e universitárias.</small>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="button" id="btn-geolocalizacao" class="btn btn-outline-success">Minha Distância ao Campus</button>
+    <a href="{{ url_for('nova_rota') }}" class="btn btn-success">+ Cadastrar Rota</a>
+  </div>
+</div>
+
+<!-- Resumo quantitativo dos dados -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Total de Rotas</div>
+        <div class="fs-3 fw-bold">{{ resumo.total }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Veículos Acessíveis</div>
+        <div class="fs-3 fw-bold text-success">{{ resumo.acessiveis }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-4 col-md-2">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Municipal</div>
+        <div class="fs-4 fw-bold">{{ resumo.por_tipo["Municipal"] }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-4 col-md-2">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Intermunicipal</div>
+        <div class="fs-4 fw-bold">{{ resumo.por_tipo["Intermunicipal"] }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-4 col-md-2">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Universitário</div>
+        <div class="fs-4 fw-bold">{{ resumo.por_tipo["Universitário"] }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Busca e filtragem -->
+<form method="get" action="{{ url_for('index') }}" class="card card-body mb-4 shadow-sm">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label small mb-1">Buscar (rota, origem, destino ou motorista)</label>
+      <input type="text" name="busca" value="{{ busca }}" class="form-control" placeholder="Ex.: Jucurutu, Centro, Carlos...">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1">Tipo de Transporte</label>
+      <select name="tipo" class="form-select">
+        <option value="">Todos</option>
+        <option value="Municipal" {% if filtro_tipo == "Municipal" %}selected{% endif %}>Municipal</option>
+        <option value="Intermunicipal" {% if filtro_tipo == "Intermunicipal" %}selected{% endif %}>Intermunicipal</option>
+        <option value="Universitário" {% if filtro_tipo == "Universitário" %}selected{% endif %}>Universitário</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1">Acessibilidade</label>
+      <select name="acessivel" class="form-select">
+        <option value="">Todas</option>
+        <option value="sim" {% if filtro_acessivel == "sim" %}selected{% endif %}>Acessível</option>
+        <option value="nao" {% if filtro_acessivel == "nao" %}selected{% endif %}>Não acessível</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-1">
+      <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+      <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">Limpar</a>
+    </div>
+  </div>
+</form>
+
+<!-- Tabela de listagem -->
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Rota / Trajeto</th>
+          <th>Tipo</th>
+          <th>Partida</th>
+          <th>Tarifa</th>
+          <th>Motorista</th>
+          <th>Acessível</th>
+          <th>Condição de Segurança</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rota in rotas %}
+        <tr>
+          <td>
+            <div class="fw-semibold">{{ rota.nome }}</div>
+            <div class="small text-muted">{{ rota.origem }} → {{ rota.destino }}</div>
+          </td>
+          <td><span class="badge bg-secondary">{{ rota.tipo }}</span></td>
+          <td>{{ rota.horario_partida }}</td>
+          <td>R$ {{ "%.2f"|format(rota.tarifa) }}</td>
+          <td>
+            <div>{{ rota.motorista.nome }}</div>
+            <div class="small text-muted">{{ rota.motorista.identificacao }}</div>
+          </td>
+          <td>
+            {% if rota.acessivel %}
+              <span class="badge bg-success">Sim</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Não</span>
+            {% endif %}
+          </td>
+          <td class="small">{{ rota.condicao_seguranca }}</td>
+          <td class="text-end text-nowrap">
+            <a href="{{ url_for('editar_rota', id=rota.id) }}" class="btn btn-sm btn-outline-primary">Editar</a>
+            <form method="post" action="{{ url_for('excluir_rota', id=rota.id) }}" class="d-inline" onsubmit="return confirm('Deseja realmente excluir esta rota?');">
+              <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center py-4 text-muted">
+            Nenhuma rota encontrada para os critérios informados.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

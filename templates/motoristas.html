@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white">
+        <h2 class="h5 mb-0">Cadastrar Motorista</h2>
+      </div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          <div class="mb-3">
+            <label class="form-label">Nome completo *</label>
+            <input type="text" name="nome" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Identificação / Matrícula *</label>
+            <input type="text" name="identificacao" class="form-control" placeholder="Ex.: MOT-004" required>
+          </div>
+          <button type="submit" class="btn btn-success">Cadastrar Motorista</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white">
+        <h2 class="h5 mb-0">Motoristas Cadastrados</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Nome</th>
+              <th>Identificação</th>
+              <th>Rotas Vinculadas</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in motoristas %}
+            <tr>
+              <td>{{ m.id }}</td>
+              <td>{{ m.nome }}</td>
+              <td><span class="badge bg-light text-dark border">{{ m.identificacao }}</span></td>
+              <td>{{ m.rotas|length }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="text-center py-3 text-muted">Nenhum motorista cadastrado.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
